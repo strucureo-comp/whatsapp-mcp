@@ -1,0 +1,31 @@
+# WhatsApp session auth, message databases, and downloaded media
+whatsapp-bridge/store/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Compiled binaries
+whatsapp-bridge/whatsapp-bridge-bin
+
+# Local machine & personal deployment configs / secrets
+ecosystem.config.js
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+claude_desktop_config.json
+
+# Logs & runtime files
+*.log
+logs/
+
+# Python / Node / OS
+.venv/
+__pycache__/
+*.py[oc]
+node_modules/
+.DS_Store

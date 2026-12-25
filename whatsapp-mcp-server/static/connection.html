@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp MCP Portal — Strucureo Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0c0f;
+      --surface: #11141a;
+      --surface-alt: #171b23;
+      --border: #232833;
+      --border-strong: #343b4a;
+      --ink: #f3f5f8;
+      --muted: #8b93a2;
+      --accent: #10b981;
+      --accent-dim: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-dim: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.14);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--accent);
+      background: var(--accent-dim);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.connected { border-color: rgba(16, 185, 129, 0.45); background: var(--accent-dim); color: var(--accent); }
+    .status-pill.connected .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .status-pill.pairing { border-color: rgba(245, 158, 11, 0.45); background: var(--warn-dim); color: var(--warn); }
+    .status-pill.pairing .dot { background: var(--warn); }
+    .status-pill.error, .status-pill.disconnected, .status-pill.logged_out {
+      border-color: rgba(239, 68, 68, 0.45); background: var(--danger-dim); color: var(--danger);
+    }
+    .status-pill.error .dot, .status-pill.disconnected .dot, .status-pill.logged_out .dot { background: var(--danger); }
+
+    /* Main grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .panel-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: var(--accent-dim);
+      padding: 2px 8px;
+    }
+
+    .panel-body {
+      padding: 20px 18px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn + .tab-btn {
+      border-left: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    /* QR Box */
+    .qr-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      border: 1px dashed var(--border-strong);
+      background: #0d1015;
+      padding: 22px;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame canvas {
+      display: block;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 340px;
+    }
+
+    /* Pair Code Form */
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #0b0d11;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: var(--ink); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #05140e;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: #14cf91; border-color: #14cf91; }
+
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: var(--danger);
+      background: var(--danger-dim);
+    }
+
+    .pair-code-box {
+      margin-top: 18px;
+      border: 1px solid var(--accent);
+      background: var(--accent-dim);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .pair-code-value {
+      font-family: var(--mono);
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin: 6px 0;
+    }
+
+    /* Connected card */
+    .connected-box {
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: var(--accent-dim);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .jid-line {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* MCP Side */
+    .endpoint-block {
+      margin-bottom: 16px;
+    }
+
+    .copy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0b0d11;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    .copy-bar code {
+      white-space: nowrap;
+    }
+
+    pre.config-box {
+      background: #0b0d11;
+      border: 1px solid var(--border);
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      line-height: 1.55;
+      margin-top: 8px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+
+    .tool-item {
+      border: 1px solid var(--border);
+      background: #0d1015;
+      padding: 9px 11px;
+    }
+
+    .tool-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .tool-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .msg-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: #0d1015;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      display: none;
+    }
+
+    .msg-banner.show { display: block; }
+    .msg-banner.err { border-color: rgba(239, 68, 68, 0.5); color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">WA</div>
+        <div>
+          <h1>WhatsApp MCP Portal</h1>
+          <p>strucureo_research / whatsapp-mcp · open mode</p>
+        </div>
+      </div>
+      <div id="statusPill" class="status-pill">
+        <span class="dot"></span>
+        <span id="statusText">Checking...</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Left: Connection Studio -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">01 / Device Connection</span>
+          <span class="panel-tag">QR &amp; Pair Code</span>
+        </div>
+        <div class="panel-body">
+          <div id="connectedView" class="connected-box" style="display:none;">
+            <div>
+              <div class="field-label" style="color: var(--accent);">Active WhatsApp Session</div>
+              <div id="deviceJid" class="jid-line">—</div>
+            </div>
+            <p class="hint" style="color: var(--ink);">
+              Your WhatsApp account is linked and syncing to the local SQLite store. All 12 MCP tools are live.
+            </p>
+            <div class="actions-row" style="margin-top:4px;">
+              <button class="btn btn-danger" id="logoutBtn" onclick="logoutSession()">Disconnect / Switch Number</button>
+            </div>
+          </div>
+
+          <div id="pairingView">
+            <div class="tabs">
+              <button class="tab-btn active" id="tabQr" onclick="switchTab('qr')">QR Code</button>
+              <button class="tab-btn" id="tabPair" onclick="switchTab('pair')">Pair Code</button>
+            </div>
+
+            <!-- QR Pane -->
+            <div id="paneQr">
+              <div class="qr-stage">
+                <div id="qrFrame" class="qr-frame" style="display:none;">
+                  <canvas id="qrCanvas"></canvas>
+                </div>
+                <p id="qrStatusMsg" class="hint">Waiting for QR code from WhatsApp bridge...</p>
+              </div>
+              <div class="actions-row">
+                <button class="btn" onclick="reconnectSession()">Refresh QR / Reconnect</button>
+              </div>
+            </div>
+
+            <!-- Pair Code Pane -->
+            <div id="panePair" style="display:none;">
+              <label class="field-label" for="phoneInput">Phone Number (Country Code + Digits, no +)</label>
+              <div class="input-row">
+                <input id="phoneInput" type="text" placeholder="919876543210" autocomplete="off" />
+                <button class="btn btn-primary" id="pairBtn" onclick="requestPairCode()">Get Code</button>
+              </div>
+              <p class="hint" style="margin-top:10px;">
+                On your phone: WhatsApp → Linked Devices → Link a Device → Link with phone number instead.
+              </p>
+
+              <div id="pairCodeBox" class="pair-code-box" style="display:none;">
+                <div class="field-label" style="color: var(--accent);">Your 8-Digit Pairing Code</div>
+                <div id="pairCodeVal" class="pair-code-value">—</div>
+                <button class="btn" style="margin-top:8px;" onclick="copyText(document.getElementById('pairCodeVal').textContent, this)">Copy Code</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="connBanner" class="msg-banner"></div>
+        </div>
+      </section>
+
+      <!-- Right: MCP Portal -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">02 / MCP Server Endpoint</span>
+          <span class="panel-tag">No Auth Required</span>
+        </div>
+        <div class="panel-body">
+          <div class="endpoint-block">
+            <span class="field-label">Streamable HTTP MCP URL (/mcp)</span>
+            <div class="copy-bar">
+              <code id="mcpUrl">—</code>
+              <button class="btn" onclick="copyText(document.getElementById('mcpUrl').textContent, this)">Copy</button>
+            </div>
+          </div>
+
+          <div class="endpoint-block">
+            <span class="field-label">Legacy SSE URL (/sse)</span>
+            <div class="copy-bar">
+              <code id="sseUrl">—</code>
+              <button class="btn" onclick="copyText(document.getElementById('sseUrl').textContent, this)">Copy</button>
+            </div>
+          </div>
+
+          <div class="endpoint-block">
+            <span class="field-label">MCP Client JSON Config</span>
+            <pre id="mcpJson" class="config-box"></pre>
+          </div>
+
+          <div class="endpoint-block" style="margin-bottom:0;">
+            <span class="field-label">Registered Tools (<span id="toolCount">0</span>)</span>
+            <div id="toolsGrid" class="tools-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const origin = window.location.origin;
+    const mcpEndpoint = `${origin}/mcp`;
+    const sseEndpoint = `${origin}/sse`;
+
+    document.getElementById("mcpUrl").textContent = mcpEndpoint;
+    document.getElementById("sseUrl").textContent = sseEndpoint;
+    document.getElementById("mcpJson").textContent = JSON.stringify({
+      mcpServers: {
+        whatsapp: {
+          url: mcpEndpoint
+        }
+      }
+    }, null, 2);
+
+    let lastQr = "";
+
+    function switchTab(mode) {
+      const isQr = mode === "qr";
+      document.getElementById("tabQr").classList.toggle("active", isQr);
+      document.getElementById("tabPair").classList.toggle("active", !isQr);
+      document.getElementById("paneQr").style.display = isQr ? "block" : "none";
+      document.getElementById("panePair").style.display = isQr ? "none" : "block";
+    }
+
+    function showBanner(msg, isErr = false) {
+      const el = document.getElementById("connBanner");
+      if (!msg) {
+        el.classList.remove("show", "err");
+        el.textContent = "";
+        return;
+      }
+      el.textContent = msg;
+      el.classList.add("show");
+      el.classList.toggle("err", isErr);
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = prev), 1400);
+      });
+    }
+
+    async function pollConnection() {
+      try {
+        const res = await fetch("/api/connection", { cache: "no-store" });
+        const data = await res.json();
+
+        const pill = document.getElementById("statusPill");
+        const statusText = document.getElementById("statusText");
+        pill.className = `status-pill ${data.state || ""}`;
+        statusText.textContent = (data.state || "unknown").replace("_", " ");
+
+        const isConnected = Boolean(data.connected && data.paired);
+        document.getElementById("connectedView").style.display = isConnected ? "flex" : "none";
+        document.getElementById("pairingView").style.display = isConnected ? "none" : "block";
+
+        if (isConnected) {
+          document.getElementById("deviceJid").textContent = data.deviceJID || "Linked";
+          showBanner("");
+          return;
+        }
+
+        if (data.qrCode && data.qrCode !== lastQr) {
+          lastQr = data.qrCode;
+          const canvas = document.getElementById("qrCanvas");
+          QRCode.toCanvas(canvas, data.qrCode, { width: 220, margin: 1 }, (err) => {
+            if (!err) {
+              document.getElementById("qrFrame").style.display = "inline-flex";
+              document.getElementById("qrStatusMsg").textContent = "Scan with WhatsApp → Linked Devices → Link a Device";
+            }
+          });
+        } else if (!data.qrCode) {
+          document.getElementById("qrFrame").style.display = "none";
+          document.getElementById("qrStatusMsg").textContent =
+            data.lastError ? data.lastError : "Initializing WhatsApp pairing session...";
+        }
+
+        if (data.pairCode) {
+          document.getElementById("pairCodeBox").style.display = "block";
+          document.getElementById("pairCodeVal").textContent = data.pairCode;
+        }
+      } catch (e) {
+        document.getElementById("statusPill").className = "status-pill error";
+        document.getElementById("statusText").textContent = "offline";
+      }
+    }
+
+    async function requestPairCode() {
+      const phone = document.getElementById("phoneInput").value.trim();
+      const btn = document.getElementById("pairBtn");
+      if (!phone) {
+        showBanner("Enter your phone number with country code (e.g. 919876543210).", true);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Requesting...";
+      showBanner("");
+      try {
+        const res = await fetch("/api/connection/pair-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+        if (data.success && data.code) {
+          document.getElementById("pairCodeBox").style.display = "block";
+          document.getElementById("pairCodeVal").textContent = data.code;
+          showBanner(data.message);
+        } else {
+          showBanner(data.message || "Failed to get pair code", true);
+        }
+      } catch (e) {
+        showBanner("Request failed: " + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Get Code";
+      }
+    }
+
+    async function reconnectSession() {
+      lastQr = "";
+      showBanner("Restarting pairing session...");
+      await fetch("/api/connection/reconnect", { method: "POST" });
+      setTimeout(pollConnection, 600);
+    }
+
+    async function logoutSession() {
+      const btn = document.getElementById("logoutBtn");
+      btn.disabled = true;
+      lastQr = "";
+      await fetch("/api/connection/logout", { method: "POST" });
+      btn.disabled = false;
+      setTimeout(pollConnection, 600);
+    }
+
+    async function loadTools() {
+      try {
+        const res = await fetch("/api/tools");
+        const data = await res.json();
+        document.getElementById("toolCount").textContent = data.count || 0;
+        const grid = document.getElementById("toolsGrid");
+        grid.innerHTML = (data.tools || []).map(t => `
+          <div class="tool-item">
+            <div class="tool-name">${t.name}</div>
+            <div class="tool-desc">${t.description}</div>
+          </div>
+        `).join("");
+      } catch (e) {}
+    }
+
+    pollConnection();
+    loadTools();
+    setInterval(pollConnection, 2200);
+  </script>
+</body>
+</html>
